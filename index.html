@@ -50,7 +50,7 @@ td,th{padding:5px;border-bottom:1px solid #333;text-align:left;font-size:14px}
     <canvas id="game" width="532" height="532"></canvas>
     <div id="over" class="overlay hidden">
       <h2>Game over</h2>
-      <p>Score : <b id="finalScore">0</b></p>
+      <p>Pseudo : <b id="finalName"></b> — Score : <b id="finalScore">0</b></p>
       <div class="row">
         <p id="saveMsg" class="small"></p>
         <button id="againBtn">Rejouer</button>
@@ -308,6 +308,7 @@ function tick(){
 function gameOver(){
   state = "over";
   document.getElementById("finalScore").textContent = score;
+  document.getElementById("finalName").textContent = playerName;
   document.getElementById("over").classList.remove("hidden");
   renderTable("lb2");
   submitScore();
@@ -396,8 +397,11 @@ function updateHud(){
 }
 
 function loop(){
-  if(state !== "menu"){ tick(); draw(); }
-  requestAnimationFrame(loop);
+  try {
+    if(state !== "menu"){ tick(); draw(); }
+  } finally {
+    requestAnimationFrame(loop);
+  }
 }
 
 /* ============ MENU ============ */
@@ -483,7 +487,7 @@ function renderTable(id){
     const tr = document.createElement("tr");
     const td = document.createElement("td");
     td.colSpan = 4;
-    td.textContent = !lbReady ? "Chargement du classement…" : (db ? "Aucun score pour l'instant" : "Classement indisponible");
+    td.textContent = !lbReady ? "Chargement du classement…" : (SCORE_URL.startsWith("__") ? "Classement non configuré" : "Aucun score pour l'instant");
     tr.appendChild(td); t.appendChild(tr);
   }
 }
